@@ -7,12 +7,12 @@ import { Chips } from '../../components/ui/pieces'
 import { Screen } from '../../components/ui/Screen'
 import { TabBar } from '../../components/ui/TabBar'
 import { isUpcoming } from '../../lib/bookings'
-import { MY_BARBERSHOP, useApp } from '../../state/app'
+import { useApp } from '../../state/app'
 
 export default function BarberBookings() {
-  const { bookings } = useApp()
+  const { bookings, salon } = useApp()
   const [view, setView] = useState('Open')
-  const list = bookings.filter((b) => b.shopId === MY_BARBERSHOP && isUpcoming(b.status) === (view === 'Open'))
+  const list = bookings.filter((b) => b.shopId === salon.id && isUpcoming(b.status) === (view === 'Open'))
   return (
     <Screen bottomSpace={110} overlay={(target) => <TabBar portal="barber" active="/barber/bookings" blur={target} />}>
       <Header title="Bookings" />

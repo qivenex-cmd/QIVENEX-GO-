@@ -1,7 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
-import { BOOKS } from '../../data/records'
 import type { BusinessPortal } from '../../data/records/kind'
 import { useApp } from '../../state/app'
 import { color } from '../../theme'
@@ -9,15 +8,17 @@ import { Header, Tap } from '../ui/controls'
 import { Glass } from '../ui/Glass'
 import { Screen } from '../ui/Screen'
 import { T } from '../ui/T'
+import { useBooks } from './useBooks'
 
 /** The business's own books as tiles, with a count of what needs attention. */
 export function ToolGrid({ portal, only }: { portal: BusinessPortal; only?: string[] }) {
   const { records } = useApp()
-  const books = Object.entries(BOOKS[portal]).filter(([id]) => !only || only.includes(id))
+  const { books: all, file } = useBooks(portal)
+  const books = Object.entries(all).filter(([id]) => !only || only.includes(id))
   return (
     <View style={styles.grid}>
       {books.map(([id, kind]) => {
-        const list = records[`${portal}/${id}`] ?? []
+        const list = records[`${file}/${id}`] ?? []
         const urgent = kind.alert ? list.filter((r) => r.status === kind.alert).length : 0
         return (
           <Tap key={id} style={styles.cell} accessibilityLabel={urgent ? `${kind.title}, ${urgent} ${kind.alert}` : kind.title} onPress={() => router.push(`/${portal}/${id}`)}>

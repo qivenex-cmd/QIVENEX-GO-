@@ -37,10 +37,12 @@ Everyone uses the same sign-in page, and the account decides which portal opens.
 
 | Portal | Email |
 | --- | --- |
-| Customer: food, supermarket and barbing | `customer@demo.test` |
+| Customer who sees Hairdresser | `customer@demo.test` |
+| Customer who sees Haircut | `customer2@demo.test` |
 | Restaurant | `restaurant@demo.test` |
 | Supermarket | `market@demo.test` |
-| Barbing shop | `barber@demo.test` |
+| Barbershop | `barber@demo.test` |
+| Hair salon | `hairdresser@demo.test` |
 | Rider | `rider@demo.test` |
 
 Admin access is not listed in the app. Its details are in a private file on the owner's computer that is kept out of git.
@@ -53,9 +55,9 @@ Sign-in runs on the phone only. It shows the flow but does not protect real data
 | `src/app` | One file per screen. `kitchen`, `shop`, `barber`, `rider` and `admin` are the business portals |
 | `src/components/ui` | The glass look and shared pieces: buttons, dialogs, tab bar, photo picker |
 | `src/components/account` | Sign-in, joining and addresses |
-| `src/components/shopping` | Meals, products, restaurants and the food, market and barbing switch |
+| `src/components/shopping` | Meals, products, restaurants and the food, market and hair switch |
 | `src/components/orders` | Cart, bill, tracking and the 3D map |
-| `src/components/barbing` | Booking a barber |
+| `src/components/barbing` | Booking a barber or hairdresser. `src/lib/hair.ts` decides who sees which |
 | `src/components/portals` | Shared parts of the business portals |
 | `src/components/vehicles` | The bike, keke and car stage |
 | `src/data` | Sample menus, shops and accounts. `specs` holds forms, and `records` holds each business's own books |
@@ -71,6 +73,6 @@ Sign-in runs on the phone only. It shows the flow but does not protect real data
 
 ## Pictures
 
-Photos are from Unsplash. The 3D vehicles are free models under CC BY 4.0, which requires credit. Keep the Picture credits
+Photos are from Unsplash, except the hairstyles in `assets/hair`, which are from Wikimedia Commons under CC BY-SA 4.0 and CC BY 2.0. Those need credit too. The 3D vehicles are free models under CC BY 4.0, which requires credit. Keep the Picture credits
 page (`src/data/info.ts`) in the app for as long as the models are used. The files were made smaller. Road surfaces are from Poly Haven (CC0).
 The people are from the Microsoft Rocketbox library (MIT). Keep `assets/people/LICENSE.md` with them.

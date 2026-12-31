@@ -23,7 +23,7 @@ export default function JoinReady() {
         <T size="hero" weight="bold" center accessibilityRole="header">Your portal is ready</T>
         <T tint={color.soft} center>It opens with sample data from {j.sample}, so you can see how it works. A real service would check your details first.</T>
         <Facts rows={[['Name', String(values.joinName ?? j.sample)], ['Account', j.title], ['Area', String(values.joinArea ?? 'Not set')]]} />
-        <PrimaryButton label="Open my portal" onPress={() => router.replace(`/${role}`)} />
+        <PrimaryButton label="Open my portal" onPress={() => router.replace(`/${j.role}`)} />
       </View>
     </Screen>
   )

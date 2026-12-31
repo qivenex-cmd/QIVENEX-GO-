@@ -1,7 +1,6 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { BOOKS } from '../../data/records'
 import type { BusinessPortal, RecordKind } from '../../data/records/kind'
 import { recordErrors, recordTotal, type Rec } from '../../lib/records'
 import { naira } from '../../lib/pricing'
@@ -16,7 +15,8 @@ import { DemoTag } from './PortalHome'
 import { Screen } from '../ui/Screen'
 import { T } from '../ui/T'
 
-/** The screens behind every business book: the list, one entry, and the form. */
+/** The screens behind every business book: the list, one entry, and the form. */import { useBooks } from './useBooks'
+
 interface Props { portal: BusinessPortal; id: string }
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1)
 const shown = (kind: RecordKind, r: Rec): [string, string][] => kind.fields.slice(1).map((f) => [f.label, f.rule === 'amount' ? naira(Number(r.data[f.key])) : r.data[f.key] || 'None'])
@@ -26,8 +26,9 @@ function StateTag({ kind, state }: { kind: RecordKind; state: string }) {
 }
 
 export function RecordList({ portal, id }: Props) {
-  const kind = BOOKS[portal][id]
-  const list = useApp().records[`${portal}/${id}`] ?? []
+  const { books, file } = useBooks(portal)
+  const kind = books[id]
+  const list = useApp().records[`${file}/${id}`] ?? []
   const [view, setView] = useState('All')
   const rows = view === 'All' ? list : list.filter((r) => r.status === view)
   const total = recordTotal(kind.fields, rows)
@@ -59,8 +60,9 @@ export function RecordList({ portal, id }: Props) {
 }
 
 export function RecordEntry({ portal, id, entry }: Props & { entry: string }) {
-  const kind = BOOKS[portal][id]
-  const key = `${portal}/${id}`
+  const { books, file } = useBooks(portal)
+  const kind = books[id]
+  const key = `${file}/${id}`
   const { records, saveRecord, removeRecord } = useApp()
   const [editing, setEditing] = useState(false)
   const [asking, setAsking] = useState(false)
@@ -90,7 +92,8 @@ export function RecordEntry({ portal, id, entry }: Props & { entry: string }) {
 }
 
 export function RecordForm({ portal, id, old, onClose }: Props & { old?: Rec; onClose?: () => void }) {
-  const kind = BOOKS[portal][id]
+  const { books, file } = useBooks(portal)
+  const kind = books[id]
   const { saveRecord } = useApp()
   const [data, setData] = useState<Record<string, string>>(old?.data ?? {})
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -102,7 +105,7 @@ export function RecordForm({ portal, id, old, onClose }: Props & { old?: Rec; on
     const problems = recordErrors(kind.fields, data)
     setErrors(problems)
     if (Object.keys(problems).length) return
-    const saved = saveRecord(`${portal}/${id}`, { id: old?.id, status: old?.status ?? kind.states[0], data })
+    const saved = saveRecord(`${file}/${id}`, { id: old?.id, status: old?.status ?? kind.states[0], data })
     if (onClose) onClose()
     else router.replace(`/${portal}/${id}/${saved}`)
   }

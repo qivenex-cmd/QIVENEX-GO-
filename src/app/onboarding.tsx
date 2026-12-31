@@ -20,7 +20,7 @@ import { color, PAD } from '../theme'
 const PAGES = [
   { art: Collage, title: 'Choose your meal', body: 'Rice, swallow, burgers, grills and more from kitchens near you.' },
   { art: MarketArt, title: 'Shop the supermarket', body: 'Fruit, rice, bread and home items, brought to you by the same riders.' },
-  { art: BarbingArt, title: 'Book your barber', body: 'Pick a cut, a barber and a time. Go to the shop or have them come to you.' },
+  { art: HairArt, title: 'Get your hair done', body: 'Book a haircut with a barber, or a new style with a hairdresser.' },
   { art: Offer, title: 'Get a special offer', body: 'Use a promo code in your cart and pay less for your first meal.' },
   { art: MapArt, title: 'Follow your order', body: 'See each step, from the kitchen to your door.' },
 ]
@@ -119,18 +119,21 @@ function MarketArt({ top }: ArtProps) {
   )
 }
 
-function BarbingArt({ top }: ArtProps) {
+function HairArt({ top }: ArtProps) {
+  const look = SERVICES.find((s) => s.id === 'pattern-cornrows')!
   return (
     <View style={[styles.art, { paddingTop: top + 68 }]}>
       <Glass radius={32} style={styles.panel}>
-        <Image source={SHOPS[0].photo} contentFit="cover" style={StyleSheet.absoluteFill} accessible={false} />
+        <View style={[StyleSheet.absoluteFill, { flexDirection: 'row', gap: 3 }]}>
+          {[SHOPS[0].photo, require('../../assets/hair/bantu-knots.webp')].map((photo, i) => <Image key={i} source={photo} contentFit="cover" style={{ flex: 1 }} accessible={false} />)}
+        </View>
         <LinearGradient colors={['rgba(20,14,10,0.1)', 'rgba(20,14,10,0.8)']} style={StyleSheet.absoluteFill} />
         <Glass tone="dark" radius={26} style={styles.slip}>
-          <Image source={SERVICES[0].photo} contentFit="cover" style={{ width: 74, height: 74, borderRadius: 18 }} accessible={false} />
+          <Image source={look.photo} contentFit="cover" style={{ width: 74, height: 74, borderRadius: 18 }} accessible={false} />
           <View style={{ flex: 1, gap: 2 }}>
-            <T weight="bold">{SERVICES[0].name}</T>
+            <T weight="bold">{look.name}</T>
             <T size="small" tint={color.soft}>Tomorrow at 10:00 AM</T>
-            <T size="small" weight="semi" tint={color.orange}>{SHOPS[0].name}</T>
+            <T size="small" weight="semi" tint={color.orange}>Crown Braids Studio</T>
           </View>
           <Ionicons name="checkmark-circle" size={28} color={color.orange} />
         </Glass>

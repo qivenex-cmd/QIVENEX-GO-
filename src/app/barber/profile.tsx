@@ -1,8 +1,10 @@
 import { BusinessProfile } from '../../components/portals/BusinessProfile'
-import { BARBERS, SERVICES, shopById } from '../../data/barbing'
-import { MY_BARBERSHOP } from '../../state/app'
+import { stylesAt, teamAt } from '../../data/barbing'
+import { wordsAt } from '../../components/barbing/useHair'
+import { useApp } from '../../state/app'
+
 
 export default function Page() {
-  const shop = shopById(MY_BARBERSHOP)!
-  return <BusinessProfile business={shop} about={shop.about} rows={[['Services', String(SERVICES.length)], ['Barbers', String(BARBERS.filter((b) => b.shopId === shop.id).length)]]} />
+  const { salon: shop } = useApp()
+  return <BusinessProfile business={shop} about={shop.about} rows={[['Services', String(stylesAt(shop.id).length)], [wordsAt(shop.id).people, String(teamAt(shop.id).length)]]} />
 }

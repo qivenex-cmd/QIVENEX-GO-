@@ -8,12 +8,12 @@ import { Screen } from '../../components/ui/Screen'
 import { T } from '../../components/ui/T'
 import { BARBERS, serviceById } from '../../data/barbing'
 import { bookingDays, isUpcoming, TIMES } from '../../lib/bookings'
-import { MY_BARBERSHOP, useApp } from '../../state/app'
+import { useApp } from '../../state/app'
 import { color } from '../../theme'
 
 export default function BarberCalendar() {
-  const { bookings } = useApp()
-  const team = BARBERS.filter((b) => b.shopId === MY_BARBERSHOP)
+  const { bookings, salon } = useApp()
+  const team = BARBERS.filter((b) => b.shopId === salon.id)
   const [who, setWho] = useState(team[0].name)
   const [day, setDay] = useState('Tomorrow')
   const barber = team.find((b) => b.name === who)!

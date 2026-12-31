@@ -1,3 +1,4 @@
+import type { HairView } from './hair'
 import type { Role } from './orders'
 
 /* Sign-in rules for the demo. They run on the phone, so they show the flow but cannot truly protect data.
@@ -37,7 +38,7 @@ export function sha256(text: string): string {
 export const cleanEmail = (email: string) => email.trim().toLowerCase()
 export const passwordKey = (email: string, password: string) => sha256(`${cleanEmail(email)}\n${password}`)
 
-export interface Account { role: Exclude<Role, 'admin'>; name: string; key: string }
+export interface Account { role: Exclude<Role, 'admin'>; name: string; key: string; /** Customers: which hair services to show. */ hair?: HairView; /** Barbers and hairdressers: whose bookings they see. */ shop?: string }
 export const strongPassword = (p: string) => p.length >= 8 && /[a-z]/i.test(p) && /\d/.test(p)
 
 /** Wrong tries are counted across every account, so guessing many emails does not help. */

@@ -12,7 +12,7 @@ import { color } from '../../theme'
 
 export default function Sellers() {
   const { closed, toggleClosed, photoOf } = useApp()
-  const groups = [['Restaurants', RESTAURANTS], ['Supermarkets', STORES], ['Barbing shops', SHOPS]] as const
+  const groups = [['Restaurants', RESTAURANTS], ['Supermarkets', STORES], ['Barbershops', SHOPS.filter((s) => s.for === 'men')], ['Hair salons', SHOPS.filter((s) => s.for === 'women')]] as const
   return (
     <Screen>
       <Header title="Sellers" />

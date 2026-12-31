@@ -1,15 +1,15 @@
 import { naira } from '../../lib/pricing'
-import { MY_BARBERSHOP, type App } from '../../state/app'
-import { SERVICES } from '../barbing'
+import { type App } from '../../state/app'
+import { SERVICES, stylesAt } from '../barbing'
 import type { Specs } from '../spec'
 
 const str = (v: unknown) => String(v ?? '').trim()
-export const barberSales = (app: App) => app.bookings.filter((b) => b.shopId === MY_BARBERSHOP && b.status === 'done').reduce((n, b) => n + b.price, 0)
+export const barberSales = (app: App) => app.bookings.filter((b) => b.shopId === app.salon.id && b.status === 'done').reduce((n, b) => n + b.price, 0)
 
 export const BARBER: Specs = {
   'edit-price': {
     title: 'Change a price',
-    blocks: (app) => [{ t: 'facts', rows: SERVICES.map((s) => [s.name, naira(app.servicePrice(s.id))]) }, { t: 'pick', key: 'bService', label: 'Service', options: SERVICES.map((s) => s.name), required: true }, { t: 'field', key: 'bPrice', label: 'New price in naira', icon: 'pricetag-outline', rule: 'amount' }],
+    blocks: (app) => [{ t: 'facts', rows: stylesAt(app.salon.id).map((s) => [s.name, naira(app.servicePrice(s.id))]) }, { t: 'pick', key: 'bService', label: 'Service', options: stylesAt(app.salon.id).map((s) => s.name), required: true }, { t: 'field', key: 'bPrice', label: 'New price in naira', icon: 'pricetag-outline', rule: 'amount' }],
     action: { label: 'Save price', run: (app, v) => { const s = SERVICES.find((x) => x.name === v.bService); if (!s) return 'Choose a service.'; app.setPrice(s.id, Number(v.bPrice)) }, done: ['Price updated', 'New bookings use it. Bookings already made keep their price.'], next: '/barber/services' },
   },
   hours: {
@@ -18,9 +18,9 @@ export const BARBER: Specs = {
     action: { label: 'Save hours', run: (_, v) => (Array.isArray(v.bDays) && v.bDays.length ? undefined : 'Choose at least one day.') },
   },
   'add-barber': {
-    title: 'Add a barber',
-    blocks: [{ t: 'text', body: 'Admin should check who a person is before they take bookings, so this sends a request.' }, { t: 'field', key: 'bName', label: 'Name', icon: 'person-outline' }, { t: 'pick', key: 'bSkill', label: 'Best at', options: ['Fades', 'Beards', 'Children’s cuts', 'Styling'], required: true }],
-    action: { label: 'Send for approval', run: (app, v) => app.reportIssue('New barber request', '', `${str(v.bName)}, ${str(v.bSkill)}`), done: ['Request sent', 'Admin can see it under Issues.'], next: '/barber/team' },
+    title: 'Add to your team',
+    blocks: (app) => [{ t: 'text', body: 'Admin should check who a person is before they take bookings, so this sends a request.' }, { t: 'field', key: 'bName', label: 'Name', icon: 'person-outline' }, { t: 'pick', key: 'bSkill', label: 'Best at', options: app.salon.for === 'women' ? ['Braids', 'Twists', 'Cornrows', 'Natural hair'] : ['Fades', 'Beards', 'Children’s cuts', 'Styling'], required: true }],
+    action: { label: 'Send for approval', run: (app, v) => app.reportIssue(app.salon.for === 'women' ? 'New hairdresser request' : 'New barber request', '', `${str(v.bName)}, ${str(v.bSkill)}`), done: ['Request sent', 'Admin can see it under Issues.'], next: '/barber/team' },
   },
   'home-service': {
     title: 'Home visits',
@@ -28,20 +28,20 @@ export const BARBER: Specs = {
   },
   offer: {
     title: 'Run an offer',
-    blocks: [{ t: 'pick', key: 'bOffer', label: 'Offer', options: ['10% off', 'Free beard trim', 'Student price'], required: true }, { t: 'pick', key: 'bOfferDays', label: 'For', options: ['Weekdays', 'This weekend', 'One week'], required: true }],
-    action: { label: 'Ask admin to approve', run: (app, v) => app.reportIssue('Barbing offer request', '', `${str(v.bOffer)}, ${str(v.bOfferDays)}`), done: ['Offer sent', 'Admin can see it under Issues.'], next: '/barber/more' },
+    blocks: (app) => [{ t: 'pick', key: 'bOffer', label: 'Offer', options: ['10% off', app.salon.for === 'women' ? 'Free wash' : 'Free beard trim', 'Student price'], required: true }, { t: 'pick', key: 'bOfferDays', label: 'For', options: ['Weekdays', 'This weekend', 'One week'], required: true }],
+    action: { label: 'Ask admin to approve', run: (app, v) => app.reportIssue('Hair offer request', '', `${str(v.bOffer)}, ${str(v.bOfferDays)}`), done: ['Offer sent', 'Admin can see it under Issues.'], next: '/barber/more' },
   },
   reviews: {
     title: 'Reviews',
-    blocks: (app) => [app.values.cutReview ? { t: 'facts', rows: [['Customer review', str(app.values.cutReview)]] } : { t: 'text', body: 'No customer has left a written review in this demo yet. Rate a cut as a customer and it shows here.' }],
+    blocks: (app) => [app.values.cutReview ? { t: 'facts', rows: [['Customer review', str(app.values.cutReview)]] } : { t: 'text', body: 'No customer has left a written review in this demo yet. Rate a visit as a customer and it shows here.' }],
   },
   payouts: {
     title: 'Payments',
-    blocks: (app) => [{ t: 'facts', rows: [['Finished cuts (sample)', naira(barberSales(app))], ['Commission', 'Not decided']] }, { t: 'text', body: 'Customers pay the shop directly in this demo. Any commission must be agreed by the business.' }],
+    blocks: (app) => [{ t: 'facts', rows: [['Finished visits (sample)', naira(barberSales(app))], ['Commission', 'Not decided']] }, { t: 'text', body: 'Customers pay the shop directly in this demo. Any commission must be agreed by the business.' }],
   },
   hygiene: {
     title: 'Cleaning checklist',
-    blocks: [{ t: 'pick', key: 'bClean', label: 'Done today', options: ['Clippers cleaned', 'New blades ready', 'Fresh towels', 'Chairs wiped', 'Floor swept'], multi: true }],
+    blocks: (app) => [{ t: 'pick', key: 'bClean', label: 'Done today', options: [...(app.salon.for === 'women' ? ['Combs cleaned', 'Dryers wiped'] : ['Clippers cleaned', 'New blades ready']), 'Fresh towels', 'Chairs wiped', 'Floor swept'], multi: true }],
     action: { label: 'Save checklist', next: '/barber/more' },
   },
   alerts: {
@@ -51,6 +51,6 @@ export const BARBER: Specs = {
   support: {
     title: 'Shop support',
     blocks: [{ t: 'field', key: 'bSupport', label: 'What do you need help with?' }],
-    action: { label: 'Send to admin', run: (app, v) => app.reportIssue('Barbing shop support', '', str(v.bSupport)), done: ['Message sent', 'Admin can see it under Issues.'], next: '/barber/more' },
+    action: { label: 'Send to admin', run: (app, v) => app.reportIssue('Hair business support', '', str(v.bSupport)), done: ['Message sent', 'Admin can see it under Issues.'], next: '/barber/more' },
   },
 }

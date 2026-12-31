@@ -31,7 +31,7 @@ export const ADMIN: Specs = {
   },
   'order-rules': {
     title: 'Order rules',
-    blocks: [{ t: 'facts', rows: [['Sellers per cart', 'Any number, one order each'], ['Items per cart', 'No limit'], ['Customer can cancel', 'Until the seller accepts'], ['Order leaves the seller', 'Only with a rider'], ['Barbing booking', 'One person per barber and time'], ['Handover', 'With 4-digit PIN']] }, { t: 'text', body: 'These rules are assumptions made for the demo. Confirm each one with the business before building the real system.' }],
+    blocks: [{ t: 'facts', rows: [['Sellers per cart', 'Any number, one order each'], ['Items per cart', 'No limit'], ['Customer can cancel', 'Until the seller accepts'], ['Order leaves the seller', 'Only with a rider'], ['Hair booking', 'One person per barber or hairdresser and time'], ['Handover', 'With 4-digit PIN']] }, { t: 'text', body: 'These rules are assumptions made for the demo. Confirm each one with the business before building the real system.' }],
   },
   alerts: {
     title: 'Admin alerts',

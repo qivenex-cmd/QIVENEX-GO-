@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useApp } from '../../state/app'
+import { useHair } from '../barbing/useHair'
 import { color } from '../../theme'
 import { Tap, type IconName } from './controls'
 import { Glass, type BlurTarget } from './Glass'
@@ -23,7 +24,7 @@ const TABS: Record<'customer' | 'market' | 'barbing' | 'kitchen' | 'shop' | 'bar
     { path: '/market/more', label: 'More', icon: 'menu' },
   ],
   barbing: [
-    { path: '/barbing', label: 'Barbing', icon: 'cut' },
+    { path: '/barbing', label: 'Hair', icon: 'cut' },
     { path: '/barbing/shops', label: 'Shops', icon: 'storefront' },
     { path: '/barbing/bookings', label: 'Bookings', icon: 'calendar' },
     { path: '/barbing/more', label: 'More', icon: 'menu' },
@@ -64,10 +65,14 @@ const TABS: Record<'customer' | 'market' | 'barbing' | 'kitchen' | 'shop' | 'bar
 export function TabBar({ active, blur, portal = 'customer' }: { active: string; blur: BlurTarget; portal?: keyof typeof TABS }) {
   const insets = useSafeAreaInsets()
   const { count } = useApp()
+  const { words } = useHair()
+  // The hair tabs use the customer's own words.
+  const named: Record<string, string> = { '/barbing': words.tab, '/barbing/shops': words.places }
   return (
     <View style={[styles.place, { bottom: Math.max(insets.bottom, 14) }]} pointerEvents="box-none">
       <Glass tone="dark" radius={30} blur={blur} style={styles.bar}>
-        {TABS[portal].map((t) => {
+        {TABS[portal].map((tab) => {
+          const t = { ...tab, label: named[tab.path] ?? tab.label }
           const on = t.path === active
           const badge = t.path.endsWith('/cart') ? count : 0
           return (

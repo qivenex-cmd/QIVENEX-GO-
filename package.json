@@ -30,6 +30,7 @@
   "devDependencies": {
     "@types/react": "~19.3.0",
     "@types/three": "^0.188.0",
+    "supabase": "^3.8.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -37,7 +38,7 @@
     "phone": "node scripts/phone.mjs",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "test": "node --test src/lib/pricing.test.ts src/lib/orders.test.ts src/lib/bookings.test.ts src/lib/auth.test.ts src/lib/records.test.ts supabase/payments.test.ts",
+    "test": "node --test src/lib/pricing.test.ts src/lib/orders.test.ts src/lib/bookings.test.ts src/lib/auth.test.ts src/lib/records.test.ts src/lib/hair.test.ts supabase/payments.test.ts",
     "typecheck": "tsc --noEmit",
     "payments:sync": "node scripts/sync-prices.mjs",
     "payments:deploy": "node scripts/sync-prices.mjs --check && npx supabase functions deploy --use-api",

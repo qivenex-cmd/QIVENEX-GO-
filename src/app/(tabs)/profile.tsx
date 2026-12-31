@@ -17,7 +17,7 @@ import { color } from '../../theme'
 const GROUPS: { icon: IconName; label: string; href: Href }[][] = [
   [
     { icon: 'receipt', label: 'My orders', href: '/orders' },
-    { icon: 'calendar', label: 'My barbing bookings', href: '/barbing/bookings' },
+    { icon: 'calendar', label: 'My hair bookings', href: '/barbing/bookings' },
     { icon: 'wallet', label: 'Wallet', href: '/wallet' },
     { icon: 'heart', label: 'Favourites', href: '/favourites' },
     { icon: 'restaurant', label: 'Favourite restaurants', href: '/restaurants/favourites' },
@@ -25,6 +25,7 @@ const GROUPS: { icon: IconName; label: string; href: Href }[][] = [
     { icon: 'notifications', label: 'Notifications', href: '/notifications' },
   ],
   [
+    { icon: 'cut', label: 'Haircut or hairdresser', href: '/about-you?then=back' },
     { icon: 'options', label: 'Notification settings', href: '/notification-settings' },
     { icon: 'accessibility', label: 'Accessibility', href: '/accessibility' },
     { icon: 'leaf', label: 'Dietary needs', href: '/dietary-needs' },

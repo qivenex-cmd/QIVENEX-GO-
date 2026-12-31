@@ -10,19 +10,19 @@ import { T } from '../../../components/ui/T'
 import { serviceById } from '../../../data/barbing'
 import { naira } from '../../../lib/pricing'
 import { RULES } from '../../../lib/rules'
-import { MY_BARBERSHOP, useApp } from '../../../state/app'
+import { useApp } from '../../../state/app'
 import { color } from '../../../theme'
 
 /** The shop's own view of a service: what it earns, and its price. */
 export default function BarberService() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { bookings, servicePrice, setPrice } = useApp()
+  const { bookings, servicePrice, setPrice, salon } = useApp()
   const [price, setPriceText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const s = serviceById(id)
   if (!s) return <Missing what="Service" />
-  const mine = bookings.filter((b) => b.shopId === MY_BARBERSHOP && b.serviceId === id)
+  const mine = bookings.filter((b) => b.shopId === salon.id && b.serviceId === id)
   const done = mine.filter((b) => b.status === 'done')
   const save = () => {
     const problem = RULES.amount(price)

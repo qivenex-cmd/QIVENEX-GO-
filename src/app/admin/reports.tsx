@@ -17,7 +17,7 @@ export default function Reports() {
     <Screen>
       <Header title="Reports" />
       <View style={{ gap: 16 }}>
-        <Stats items={[{ value: kind('food'), label: 'Food orders' }, { value: kind('market'), label: 'Market orders' }, { value: String(bookings.length), label: 'Barbing bookings' }, { value: String(orders.length + bookings.length), label: 'Everything' }]} />
+        <Stats items={[{ value: kind('food'), label: 'Food orders' }, { value: kind('market'), label: 'Market orders' }, { value: String(bookings.length), label: 'Hair bookings' }, { value: String(orders.length + bookings.length), label: 'Everything' }]} />
         <Heading title="Orders by stage" />
         {stages.map(([label, n]) => (
           <View key={label} style={{ gap: 6 }} accessible accessibilityLabel={`${label}, ${n}`}>

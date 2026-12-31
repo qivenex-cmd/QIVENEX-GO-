@@ -1,8 +1,9 @@
 import type { ImageSource } from 'expo-image'
 import { createContext, use, useMemo, useRef, useState, type ReactNode } from 'react'
 import { extrasFor, mealById, sizesFor } from '../data/menu'
+import { settleChoice, type HairView } from '../lib/hair'
 import { DEMO_ACCOUNTS, isAdminCode, isAdminLogin } from '../data/accounts'
-import { barberById, HOME_VISIT_FEE, serviceById, shopById } from '../data/barbing'
+import { BARBERS, barberById, HOME_VISIT_FEE, serviceById, shopById } from '../data/barbing'
 import { START_RECORDS } from '../data/records'
 import { kitchenOf, restaurantById } from '../data/restaurants'
 import { vehicleById, type VehicleId } from '../data/vehicles'
@@ -58,7 +59,6 @@ type Value = string | string[] | boolean
 
 export const MY_KITCHEN = 'bun-street'
 export const MY_SHOP = 'fresh-basket'
-export const MY_BARBERSHOP = 'sharp-line'
 export const MY_RIDER = 'r1'
 /** Photos of people are filed by name, and photos of businesses by their id. */
 export const personPhoto = (name: string) => `person:${name}`
@@ -85,6 +85,9 @@ const START = {
     { ref: 'BOOK-S1', mine: false, customer: 'Demo customer 1', shopId: 'sharp-line', barberId: 'k1', serviceId: 'fade', day: 'Tomorrow', time: '10:00 AM', place: 'shop', price: 2500, status: 'requested' },
     { ref: 'BOOK-S2', mine: false, customer: 'Demo customer 2', shopId: 'sharp-line', barberId: 'k2', serviceId: 'beard', day: 'Tomorrow', time: '12:00 PM', place: 'shop', price: 1200, status: 'confirmed' },
     { ref: 'BOOK-S3', mine: false, customer: 'Demo customer 3', shopId: 'sharp-line', barberId: 'k1', serviceId: 'low-cut', day: 'Today', time: '9:00 AM', place: 'shop', price: 1500, status: 'done' },
+    { ref: 'BOOK-S4', mine: false, customer: 'Demo customer 4', shopId: 'bloom-hair', barberId: 'h1', serviceId: 'box-braids', day: 'Tomorrow', time: '9:00 AM', place: 'shop', price: 12000, status: 'requested' },
+    { ref: 'BOOK-S5', mine: false, customer: 'Demo customer 5', shopId: 'bloom-hair', barberId: 'h2', serviceId: 'twists', day: 'Tomorrow', time: '1:00 PM', place: 'shop', price: 10000, status: 'confirmed' },
+    { ref: 'BOOK-S6', mine: false, customer: 'Demo customer 6', shopId: 'bloom-hair', barberId: 'h2', serviceId: 'bantu-knots', day: 'Today', time: '10:00 AM', place: 'shop', price: 3500, status: 'done' },
   ] as Booking[],
   riders: [
     { id: 'r1', name: 'Demo Rider 1', vehicle: 'bike', status: 'active', trips: 12 },
@@ -100,6 +103,8 @@ const START = {
     { id: 'a2', label: 'Work', detail: 'Sample office, Bosso Road, Minna' },
   ] as Address[],
 }
+const FIRST_DRAFT: BookingDraft = { shopId: 'sharp-line', barberId: 'k1', serviceId: 'fade', day: 'Tomorrow', time: '', place: 'shop' }
+const draftFor = (view: HairView | null): BookingDraft => (view === 'women' ? settleChoice(FIRST_DRAFT, { shopId: 'bloom-hair' }, BARBERS) : FIRST_DRAFT)
 const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
 
 /** Everything lives in memory on this device, so all four portals see the same orders. There is no backend. */
@@ -116,8 +121,14 @@ function useAppState() {
   const [tip, setTip] = useState(0)
   const [deliveryFee, setDeliveryFee] = useState(DELIVERY_FEE)
   const [bookings, setBookings] = useState(START.bookings)
-  const [draft, setDraft] = useState<BookingDraft>({ shopId: 'sharp-line', barberId: 'k1', serviceId: 'fade', day: 'Tomorrow', time: '', place: 'shop' })
-  const [favouriteShops, setFavouriteShops] = useState<string[]>(['sharp-line'])
+  const [draft, setDraft] = useState(FIRST_DRAFT)
+  /** Which hair services the customer sees. Null until they say. */
+  const [hair, setHairView] = useState<HairView | null>(null)
+  /** The email signed in with, so choices stay with the account. */
+  const [mail, setMail] = useState<string | null>(null)
+  /** The barbershop or salon this business account runs. */
+  const [salonId, setSalonId] = useState(FIRST_DRAFT.shopId)
+  const [favouriteShops, setFavouriteShops] = useState<string[]>(['sharp-line', 'bloom-hair'])
   const [shoppingList, setShoppingList] = useState<string[]>([])
   const [orders, setOrders] = useState(START.orders)
   const [riders, setRiders] = useState(START.riders)
@@ -185,7 +196,7 @@ function useAppState() {
       role, setRole, name, setName, cart, parts, promo: promoActive, setPromo, favourites, favouriteRestaurants, addresses, addressId,
       setAddressId, address, vehicle, setVehicle, tip, setTip, deliveryFee, orders, riders, issues, transactions, notices, log, closed,
       soldOut, liveBlur, setLiveBlur, values, bill, wallet, priceOf, linePrice, notify, transact, cancel,
-      unpaid, setUnpaid, bookings, draft, favouriteShops, shoppingList, servicePrice, stock, records, photos,
+      unpaid, setUnpaid, hair, salon: shopById(salonId)!, bookings, draft, favouriteShops, shoppingList, servicePrice, stock, records, photos,
       /** Null goes back to the sample picture. */
       setPhoto: (key: string, uri: string | null) => setPhotos(({ [key]: _, ...rest }) => (uri ? { ...rest, [key]: uri } : rest)),
       /** The uploaded photo of a business, or its sample one. */
@@ -206,7 +217,13 @@ function useAppState() {
       removeRecord: (book: string, rid: string) => setRecords((all) => ({ ...all, [book]: (all[book] ?? []).filter((r) => r.id !== rid) })),
       draftPrice: servicePrice(draft.serviceId) + (draft.place === 'home' ? HOME_VISIT_FEE : 0),
       myBookings: bookings.filter((b) => b.mine),
-      updateDraft: (change: Partial<BookingDraft>) => setDraft((d) => ({ ...d, ...change })),
+      updateDraft: (change: Partial<BookingDraft>) => setDraft((d) => settleChoice(d, change, BARBERS)),
+      /** Remembered with the account when someone is signed in. */
+      setHair(view: HairView) {
+        setHairView(view)
+        setDraft(draftFor(view))
+        if (mail) setAccounts((a) => ({ ...a, [mail]: { ...a[mail], hair: view } }))
+      },
       toggleShop: (sid: string) => setFavouriteShops((f) => toggle(f, sid)),
       toggleListItem: (pid: string) => setShoppingList((l) => toggle(l, pid)),
       /** Returns the booking reference, or null if the time has gone. */
@@ -368,7 +385,14 @@ function useAppState() {
         }
         setGuard(OPEN)
         setRole(account.role)
-        if (account.role === 'customer') setName(account.name)
+        setMail(cleanEmail(email))
+        if (account.role === 'customer') {
+          setName(account.name)
+          const view = account.hair ?? hair
+          setHairView(view)
+          setDraft(draftFor(view))
+        }
+        if (account.shop) setSalonId(account.shop)
         return account.role
       },
       verifyCode(code: string) {
@@ -385,11 +409,13 @@ function useAppState() {
       },
       cancelCode: () => setPending(null),
       /** Returns false when the email is already used. */
-      register(accountRole: Account['role'], accountName: string, email: string, password: string) {
-        const mail = cleanEmail(email)
-        if (Object.hasOwn(accounts, mail)) return false
-        setAccounts((a) => ({ ...a, [mail]: { role: accountRole, name: accountName, key: passwordKey(mail, password) } }))
+      register(accountRole: Account['role'], accountName: string, email: string, password: string, more: Pick<Account, 'hair' | 'shop'> = {}) {
+        const address = cleanEmail(email)
+        if (Object.hasOwn(accounts, address)) return false
+        setAccounts((a) => ({ ...a, [address]: { ...more, role: accountRole, name: accountName, key: passwordKey(address, password) } }))
         setRole(accountRole)
+        setMail(address)
+        if (more.shop) setSalonId(more.shop)
         if (accountRole === 'customer') setName(accountName)
         record(`New ${accountRole} account`)
         return true
@@ -398,19 +424,22 @@ function useAppState() {
         setPending(null)
         setRole(null)
         setName('Guest')
+        setMail(null)
+        setHairView(null)
+        setDraft(FIRST_DRAFT)
         // The next person on this phone must not see the last one's face.
         setPhotos(({ [CUSTOMER_PHOTO]: _, ...rest }) => rest)
       },
       resetDemo() {
         setPhotos({}); setStock(START.stock); setRecords(START_RECORDS)
-        setBookings(START.bookings); setFavouriteShops(['sharp-line']); setShoppingList([])
+        setBookings(START.bookings); setFavouriteShops(['sharp-line', 'bloom-hair']); setShoppingList([])
         setCart([]); setPromo(false); setTip(0); setVehicle('bike'); setFavourites([]); setFavouriteRestaurants(['jollof-house', 'bun-street'])
         setAddresses(START.addresses); setAddressId('a1'); setOrders(START.orders); setRiders(START.riders); setIssues(START.issues)
         setTransactions(START.transactions); setNotices([]); setLog([]); setClosed([]); setSoldOut([]); setPrices({}); setDeliveryFee(DELIVERY_FEE)
         setValues({ online: true, promosOn: true })
       },
     }
-  }, [unpaid, role, name, cart, promo, favourites, favouriteRestaurants, addresses, addressId, vehicle, tip, deliveryFee, orders, riders, issues, transactions, notices, log, closed, soldOut, prices, liveBlur, values, bookings, draft, favouriteShops, shoppingList, accounts, guard, pending, stock, records, photos])
+  }, [unpaid, hair, mail, salonId, role, name, cart, promo, favourites, favouriteRestaurants, addresses, addressId, vehicle, tip, deliveryFee, orders, riders, issues, transactions, notices, log, closed, soldOut, prices, liveBlur, values, bookings, draft, favouriteShops, shoppingList, accounts, guard, pending, stock, records, photos])
 }
 
 export type App = ReturnType<typeof useAppState>

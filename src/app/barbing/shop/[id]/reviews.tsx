@@ -8,14 +8,17 @@ import { ShopPage } from '../../../../components/barbing/ShopPage'
 import { T } from '../../../../components/ui/T'
 import { useApp } from '../../../../state/app'
 import { color } from '../../../../theme'
+import { useLocalSearchParams } from 'expo-router'
+import { shopById } from '../../../../data/barbing'
 
 export default function Page() {
   const { values } = useApp()
+  const women = shopById(useLocalSearchParams<{ id: string }>().id)?.for === 'women'
   const mine = String(values.cutReview ?? '').trim()
   const all: [string, number, string][] = [
     ...(mine ? [['Your review', Number(values.cutStars ?? 5), mine] as [string, number, string]] : []),
-    ['Sample review 1', 5, 'Clean fade and they kept to the time.'],
-    ['Sample review 2', 4, 'Good line-up. The shop was busy when I arrived.'],
+    ['Sample review 1', 5, women ? 'Neat parting and gentle hands. My edges are fine.' : 'Clean fade and they kept to the time.'],
+    ['Sample review 2', 4, women ? 'Lovely braids. Bring a snack, it takes a while.' : 'Good line-up. The shop was busy when I arrived.'],
   ]
   return (
     <ShopPage>

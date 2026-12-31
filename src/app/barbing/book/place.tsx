@@ -10,11 +10,12 @@ import { HOME_VISIT_FEE, shopById } from '../../../data/barbing'
 import { naira } from '../../../lib/pricing'
 import { useApp } from '../../../state/app'
 import { color } from '../../../theme'
+import { wordsAt } from '../../../components/barbing/useHair'
 
 export default function BookPlace() {
   const { draft, updateDraft, address } = useApp()
   const places: { id: 'shop' | 'home'; icon: IconName; title: string; note: string }[] = [
-    { id: 'shop', icon: 'storefront', title: 'At the shop', note: shopById(draft.shopId)?.name ?? '' },
+    { id: 'shop', icon: 'storefront', title: `At the ${wordsAt(draft.shopId).place.toLowerCase()}`, note: shopById(draft.shopId)?.name ?? '' },
     { id: 'home', icon: 'home', title: 'At my place', note: `Adds ${naira(HOME_VISIT_FEE)} (sample fee)` },
   ]
   const missing = draft.place === 'home' && !address

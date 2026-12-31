@@ -19,7 +19,7 @@ const PROVIDERS: { name: string; icon: IconName }[] = [
 
 /** Sign in for every kind of account, and sign up for customers. */
 export function AuthScreen({ creating = false }: { creating?: boolean }) {
-  const { signIn, register, locked, setRole, setName, values } = useApp()
+  const { signIn, register, locked, setRole, setName, values, hair } = useApp()
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [errors, setErrors] = useState<Partial<typeof form>>({})
   const [provider, setProvider] = useState<string | null>(null)
@@ -31,7 +31,7 @@ export function AuthScreen({ creating = false }: { creating?: boolean }) {
   const guest = () => {
     setName('Guest')
     setRole('customer')
-    router.replace(start)
+    router.replace(hair ? start : { pathname: '/about-you', params: { then: start } })
   }
 
   const submit = () => {
@@ -42,7 +42,8 @@ export function AuthScreen({ creating = false }: { creating?: boolean }) {
     setErrors(next)
     if (Object.keys(next).length) return
     if (creating) {
-      if (!register('customer', form.name.trim(), form.email, form.password)) return setErrors({ email: 'That email already has an account. Sign in instead.' })
+      if (!register('customer', form.name.trim(), form.email, form.password, { hair: hair ?? undefined })) return setErrors({ email: 'That email already has an account. Sign in instead.' })
+      if (!hair) return router.replace({ pathname: '/about-you', params: { then: start } })
       return router.replace(start === '/home' ? '/food-preferences' : start)
     }
     const wait = locked()

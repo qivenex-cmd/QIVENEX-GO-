@@ -11,7 +11,7 @@ import { ServiceSwitch } from './ServiceSwitch'
 import { T } from '../ui/T'
 import { TabBar } from '../ui/TabBar'
 
-/** Shared top of the Market and Barbing homes. */
+/** Shared top of the market and hair homes. */
 export function ServiceHome({ path, portal, title, accent, search, searchHref, children }: {
   path: '/market' | '/barbing'
   portal: 'market' | 'barbing'

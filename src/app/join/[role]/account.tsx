@@ -21,7 +21,7 @@ export default function JoinAccount() {
     if (!strongPassword(password)) found.password = 'Use at least 8 characters, with a letter and a number.'
     setErrors(found)
     if (Object.keys(found).length) return
-    if (!register(j.role, String(values.joinName ?? j.title), email, password)) return setErrors({ email: 'That email already has an account. Sign in instead.' })
+    if (!register(j.role, String(values.joinName ?? j.title), email, password, { shop: j.shop })) return setErrors({ email: 'That email already has an account. Sign in instead.' })
     reportIssue('New sign-up to check', '', `${values.joinName ?? j.title}, ${j.title.toLowerCase()}, ${values.joinArea ?? 'no area given'}`)
     router.replace(`/join/${role}/ready`)
   }

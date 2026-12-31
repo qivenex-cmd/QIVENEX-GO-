@@ -13,7 +13,7 @@ export default function AdminBookings() {
   const { bookings, cancelBooking } = useApp()
   return (
     <Screen>
-      <Header title="Barbing bookings" />
+      <Header title="Hair bookings" />
       <View style={{ gap: 12 }}>
         {bookings.map((b) => (
           <Glass key={b.ref} radius={22} style={{ padding: 16, gap: 8 }}>

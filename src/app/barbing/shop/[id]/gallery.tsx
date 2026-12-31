@@ -5,7 +5,7 @@ import { Glass } from '../../../../components/ui/Glass'
 import { Screen } from '../../../../components/ui/Screen'
 import { ShopPage } from '../../../../components/barbing/ShopPage'
 import { T } from '../../../../components/ui/T'
-import { SERVICES, TOOLS_PHOTO } from '../../../../data/barbing'
+import { stylesAt, TOOLS_PHOTO } from '../../../../data/barbing'
 import { color } from '../../../../theme'
 
 export default function Page() {
@@ -15,7 +15,7 @@ export default function Page() {
         <Screen>
           <Header title="Photos" />
           <View style={{ gap: 12 }}>
-            {[{ name: s.name, photo: s.photo }, { name: 'Tools', photo: TOOLS_PHOTO }, ...SERVICES.slice(0, 4)].map((p) => (
+            {[{ name: s.name, photo: s.photo }, ...(s.for === 'men' ? [{ name: 'Tools', photo: TOOLS_PHOTO }] : []), ...stylesAt(s.id)].map((p) => (
               <Glass key={p.name} radius={24}><Image source={p.photo} contentFit="cover" style={{ width: '100%', height: 210 }} accessibilityLabel={p.name} /><T weight="medium" style={{ padding: 14 }}>{p.name}</T></Glass>
             ))}
             <T size="small" tint={color.soft} center>Stock photos</T>

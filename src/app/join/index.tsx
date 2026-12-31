@@ -14,11 +14,11 @@ export default function Join() {
     <JoinStep
       first
       step={1}
-      of={3}
+      of={role === 'customer' ? 4 : 3}
       title="How will you use the app?"
       note="Pick one. We will set things up for you."
       action="Continue"
-      onNext={() => router.push(role === 'customer' ? '/start' : `/join/${role}`)}
+      onNext={() => router.push(role === 'customer' ? '/about-you' : `/join/${role}`)}
       footer={
         <View style={styles.foot}>
           <T tint={color.soft}>Already have an account?</T>
@@ -26,7 +26,7 @@ export default function Join() {
         </View>
       }
     >
-      {JOINING.map((j) => <ChoiceCard key={j.role} {...j} on={j.role === role} onPress={() => setRole(j.role)} />)}
+      {JOINING.map((j) => <ChoiceCard key={j.id} icon={j.icon} photo={j.photo} title={j.title} note={j.note} on={j.id === role} onPress={() => setRole(j.id)} />)}
     </JoinStep>
   )
 }

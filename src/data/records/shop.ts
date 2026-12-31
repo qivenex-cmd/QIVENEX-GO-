@@ -1,0 +1,28 @@
+import { book, DAYS, type Books } from './kind'
+
+export const SHOP_BOOKS: Books = {
+  purchases: book({ title: 'Stock coming in', one: 'delivery', icon: 'cube', about: 'Goods you have ordered. When they arrive, add them in Stock count.', states: ['Ordered', 'On the way', 'Received', 'Short or damaged'], alert: 'Short or damaged',
+    fields: [{ key: 'name', label: 'Goods' }, { key: 'from', label: 'Supplier' }, { key: 'cost', label: 'Cost in naira', rule: 'amount' }] },
+  [['On the way', 'Tomatoes, 3 crates', 'Demo Farm', '27000'], ['Received', 'Apples, 2 cartons', 'Demo Fruit Depot', '38000']]),
+  wholesalers: book({ title: 'Wholesalers', one: 'wholesaler', icon: 'business', about: 'Where the store buys its goods.', states: ['Active', 'Paused'],
+    fields: [{ key: 'name', label: 'Wholesaler' }, { key: 'sells', label: 'What they sell' }, { key: 'day', label: 'Delivery day', options: DAYS }] },
+  [['Active', 'Demo Farm', 'Vegetables', 'Wed'], ['Active', 'Demo Fruit Depot', 'Fruit', 'Sat']]),
+  expiry: book({ title: 'Expiry dates', one: 'expiry date', icon: 'hourglass', about: 'Goods to sell first or take off the shelf.', states: ['Fine', 'Sell first', 'Remove now'], alert: 'Remove now',
+    fields: [{ key: 'name', label: 'Item' }, { key: 'date', label: 'Best before' }, { key: 'count', label: 'How many', rule: 'number' }] },
+  [['Sell first', 'Ripe bananas', 'Sample: in 2 days', '6'], ['Remove now', 'Fresh tomatoes', 'Sample: yesterday', '2']]),
+  shelves: book({ title: 'Shelf plan', one: 'shelf', icon: 'layers', about: 'Where things live, so orders are picked faster.', states: ['Full', 'Needs filling', 'Empty'], alert: 'Empty',
+    fields: [{ key: 'name', label: 'Shelf' }, { key: 'holds', label: 'What goes there' }] },
+  [['Full', 'Shelf A1', 'Apples and bananas'], ['Needs filling', 'Shelf B2', 'Onions and potatoes']]),
+  substitutes: book({ title: 'Substitutes', one: 'substitute', icon: 'swap-horizontal', about: 'What to offer when an item is finished. Always ask the customer first.', states: ['Allowed', 'Ask every time', 'Not allowed'],
+    fields: [{ key: 'name', label: 'When this is finished' }, { key: 'instead', label: 'Offer this instead' }] },
+  [['Ask every time', 'Red onions', 'White onions']]),
+  returns: book({ title: 'Returns', one: 'return', icon: 'return-down-back', about: 'Goods customers brought back.', states: ['Waiting', 'Accepted', 'Refused'], alert: 'Waiting',
+    fields: [{ key: 'name', label: 'Item' }, { key: 'why', label: 'Reason', options: ['Damaged', 'Expired', 'Wrong item', 'Changed mind'] }, { key: 'value', label: 'Value in naira', rule: 'amount' }] },
+  [['Waiting', 'Fresh tomatoes, 1 kg', 'Damaged', '1800']]),
+  damaged: book({ title: 'Damaged goods', one: 'damaged item', icon: 'alert-circle', about: 'Losses to take off your stock.', states: ['Recorded', 'Checked'],
+    fields: [{ key: 'name', label: 'Item' }, { key: 'cost', label: 'Loss in naira', rule: 'amount' }] },
+  [['Recorded', 'Potatoes, one bag', '2200']]),
+  cashiers: book({ title: 'Store shifts', one: 'store shift', icon: 'people', about: 'Who is on the till, shelves and packing.', states: ['Planned', 'Working', 'Finished', 'Absent'], alert: 'Absent',
+    fields: [{ key: 'name', label: 'Staff name' }, { key: 'job', label: 'Job', options: ['Till', 'Shelves', 'Packing', 'Security'] }, { key: 'day', label: 'Day', options: DAYS }] },
+  [['Working', 'Demo Cashier 1', 'Till', 'Mon'], ['Planned', 'Demo Packer 1', 'Packing', 'Tue']]),
+}

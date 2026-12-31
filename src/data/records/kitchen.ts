@@ -1,0 +1,28 @@
+import { book, DAYS, type Books } from './kind'
+
+export const KITCHEN_BOOKS: Books = {
+  ingredients: book({ title: 'Ingredients', one: 'ingredient', icon: 'nutrition', about: 'What the kitchen cooks with, and what is running out.', states: ['Enough', 'Low', 'Finished'], alert: 'Finished',
+    fields: [{ key: 'name', label: 'Ingredient' }, { key: 'left', label: 'How much is left' }, { key: 'store', label: 'Kept in', options: ['Fridge', 'Freezer', 'Dry store'] }] },
+  [['Enough', 'Burger buns', 'Sample: 40 pieces', 'Dry store'], ['Low', 'Beef patties', 'Sample: 8 pieces', 'Freezer'], ['Finished', 'Lettuce', 'Sample: none', 'Fridge']]),
+  recipes: book({ title: 'Recipe cards', one: 'recipe', icon: 'book', about: 'So every cook makes each meal the same way.', states: ['In use', 'Being tested', 'Retired'],
+    fields: [{ key: 'name', label: 'Meal' }, { key: 'time', label: 'Minutes to cook', rule: 'number' }, { key: 'steps', label: 'Steps' }] },
+  [['In use', 'Double burger', '9', 'Sear both patties, melt the cheese, toast the bun, then stack.'], ['Being tested', 'Pepper sauce', '15', 'Blend peppers and onion, then simmer until thick.']]),
+  suppliers: book({ title: 'Food suppliers', one: 'supplier', icon: 'car', about: 'Who brings ingredients, and when.', states: ['Active', 'Paused'],
+    fields: [{ key: 'name', label: 'Supplier' }, { key: 'brings', label: 'What they bring' }, { key: 'day', label: 'Delivery day', options: DAYS }] },
+  [['Active', 'Demo Bakery', 'Buns and bread', 'Mon'], ['Active', 'Demo Meat Store', 'Beef and chicken', 'Thu']]),
+  waste: book({ title: 'Food waste', one: 'waste entry', icon: 'trash', about: 'What was thrown away and what it cost.', states: ['Recorded', 'Checked'],
+    fields: [{ key: 'name', label: 'What was wasted' }, { key: 'cost', label: 'Cost in naira', rule: 'amount' }, { key: 'why', label: 'Why', options: ['Spoiled', 'Burnt', 'Order cancelled', 'Dropped'] }] },
+  [['Recorded', 'Fries, one tray', '1200', 'Burnt']]),
+  shifts: book({ title: 'Kitchen shifts', one: 'shift', icon: 'people', about: 'Who is cooking, and when.', states: ['Planned', 'Working', 'Finished', 'Absent'], alert: 'Absent',
+    fields: [{ key: 'name', label: 'Staff name' }, { key: 'job', label: 'Station', options: ['Grill', 'Fryer', 'Packing', 'Cashier'] }, { key: 'day', label: 'Day', options: DAYS }, { key: 'time', label: 'Time', options: ['Morning', 'Afternoon', 'Night'] }] },
+  [['Working', 'Demo Cook 1', 'Grill', 'Mon', 'Morning'], ['Planned', 'Demo Cook 2', 'Fryer', 'Tue', 'Afternoon']]),
+  equipment: book({ title: 'Equipment', one: 'item of equipment', icon: 'construct', about: 'Cookers, fridges and what needs fixing.', states: ['Working', 'Needs repair', 'Out of use'], alert: 'Needs repair',
+    fields: [{ key: 'name', label: 'Equipment' }, { key: 'note', label: 'Condition' }] },
+  [['Working', 'Gas grill', 'Cleaned every night.'], ['Needs repair', 'Chest freezer', 'Door seal is loose.']]),
+  temperatures: book({ title: 'Fridge checks', one: 'fridge check', icon: 'thermometer', about: 'A simple record that food was kept cold.', states: ['Safe', 'Too warm'], alert: 'Too warm',
+    fields: [{ key: 'name', label: 'Fridge or freezer' }, { key: 'reading', label: 'Reading' }, { key: 'time', label: 'When', options: ['Opening', 'Midday', 'Closing'] }] },
+  [['Safe', 'Main fridge', 'Sample: 4 °C', 'Opening']]),
+  combos: book({ title: 'Meal combos', one: 'combo', icon: 'fast-food', about: 'Meals you plan to sell together. Customers do not see drafts.', states: ['Draft', 'Ready to sell', 'Stopped'],
+    fields: [{ key: 'name', label: 'Combo name' }, { key: 'meals', label: 'What is in it' }, { key: 'price', label: 'Price in naira', rule: 'amount' }] },
+  [['Draft', 'Burger and cola', 'Double burger, iced cola', '5200']]),
+}

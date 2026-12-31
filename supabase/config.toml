@@ -1,0 +1,15 @@
+project_id = "qivenex-go"
+
+# The app has no real user accounts yet, so these run without a user login.
+# Each one checks its own input; the webhook checks Paystack's signature.
+[functions.start-payment]
+verify_jwt = false
+
+[functions.check-payment]
+verify_jwt = false
+
+[functions.paystack-webhook]
+verify_jwt = false
+
+[functions.payment-return]
+verify_jwt = false

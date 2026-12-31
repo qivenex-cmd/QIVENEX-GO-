@@ -6,7 +6,7 @@ export const INFO: Record<string, { title: string; items: [string, string][] }> 
     items: [
       ['What this is', 'A concept app made by QIVENEX to show how ordering could look and feel on a phone. The shops and people in it are invented.'],
       ['What is real', 'Nothing here is live. Meals, prices, ratings and wallet money are samples. No order reaches a restaurant and no real money is taken.'],
-      ['Where your changes go', 'Your cart, favourites and orders stay on this phone and clear when the app closes.'],
+      ['Where your changes go', 'Your cart, orders, bookings and photos are kept on this phone, so the app works without internet. Nothing is sent anywhere. To erase it all, open Profile, Security, then Clear my demo data.'],
     ],
   },
   faq: {

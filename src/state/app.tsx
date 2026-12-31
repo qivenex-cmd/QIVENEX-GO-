@@ -1,5 +1,7 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { ImageSource } from 'expo-image'
-import { createContext, use, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, use, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AppState } from 'react-native'
 import { extrasFor, mealById, sizesFor } from '../data/menu'
 import { settleChoice, type HairView } from '../lib/hair'
 import { DEMO_ACCOUNTS, isAdminCode, isAdminLogin } from '../data/accounts'
@@ -7,9 +9,11 @@ import { BARBERS, barberById, HOME_VISIT_FEE, serviceById, shopById } from '../d
 import { START_RECORDS } from '../data/records'
 import { kitchenOf, restaurantById } from '../data/restaurants'
 import { vehicleById, type VehicleId } from '../data/vehicles'
-import { cleanEmail, failed, OPEN, passwordKey, secondsLocked, type Account } from '../lib/auth'
+import { cleanEmail, failed, OPEN, passwordKey, secondsLocked, type Account, type Guard } from '../lib/auth'
 import { BOOKING_LABEL, canChange, nextBooking, slotTaken, type BookingStatus } from '../lib/bookings'
 import { canAdvance, canCancel, isOpen, nextStage, STAGE_LABEL, type Role, type Stage } from '../lib/orders'
+import { restorePhotos } from '../lib/photos'
+import { pack, unpack } from '../lib/saved'
 import { afterPacking, type Rec } from '../lib/records'
 import { addBills, billsFor, DELIVERY_FEE, lineKey, naira, splitBySeller, totals, unitPrice, wholeQuantity, type BillTotals, type CartLine } from '../lib/pricing'
 
@@ -107,51 +111,81 @@ const FIRST_DRAFT: BookingDraft = { shopId: 'sharp-line', barberId: 'k1', servic
 const draftFor = (view: HairView | null): BookingDraft => (view === 'women' ? settleChoice(FIRST_DRAFT, { shopId: 'bloom-hair' }, BARBERS) : FIRST_DRAFT)
 const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
 
-/** Everything lives in memory on this device, so all four portals see the same orders. There is no backend. */
-function useAppState() {
-  const [role, setRole] = useState<Role | null>(null)
-  const [name, setName] = useState('Guest')
-  const [cart, setCart] = useState<CartLine[]>([])
-  const [promo, setPromo] = useState(false)
-  const [favourites, setFavourites] = useState<string[]>([])
-  const [favouriteRestaurants, setFavouriteRestaurants] = useState<string[]>(['jollof-house', 'bun-street'])
-  const [addresses, setAddresses] = useState(START.addresses)
-  const [addressId, setAddressId] = useState('a1')
-  const [vehicle, setVehicle] = useState<VehicleId>('bike')
-  const [tip, setTip] = useState(0)
-  const [deliveryFee, setDeliveryFee] = useState(DELIVERY_FEE)
-  const [bookings, setBookings] = useState(START.bookings)
-  const [draft, setDraft] = useState(FIRST_DRAFT)
+/** What was saved on this phone last time. Anything missing uses its starting value. */
+interface Saved {
+  role?: Role | null; name?: string; cart?: CartLine[]; promo?: boolean; favourites?: string[]; favouriteRestaurants?: string[]
+  addresses?: Address[]; addressId?: string; vehicle?: VehicleId; tip?: number; deliveryFee?: number; bookings?: Booking[]; draft?: BookingDraft
+  hair?: HairView | null; mail?: string | null; salonId?: string; favouriteShops?: string[]; shoppingList?: string[]; orders?: Order[]; riders?: Rider[]
+  issues?: Issue[]; transactions?: Transaction[]; notices?: Notice[]; log?: string[]; closed?: string[]; soldOut?: string[]
+  photos?: Record<string, string>; stock?: Record<string, number>; records?: Record<string, Rec[]>; prices?: Record<string, number>
+  liveBlur?: boolean; values?: Record<string, Value>; accounts?: Record<string, Account>; guard?: Guard; unpaid?: UnpaidPayment | null
+  used?: string[]; counter?: number
+}
+const SAVE_KEY = 'qivenex-go'
+
+/** Everything lives on this phone, so all the portals see the same orders and work with no internet. There is no backend. */
+function useAppState(saved: Saved) {
+  const [role, setRole] = useState<Role | null>(saved.role ?? null)
+  const [name, setName] = useState(saved.name ?? 'Guest')
+  const [cart, setCart] = useState<CartLine[]>(saved.cart ?? [])
+  const [promo, setPromo] = useState(saved.promo ?? false)
+  const [favourites, setFavourites] = useState<string[]>(saved.favourites ?? [])
+  const [favouriteRestaurants, setFavouriteRestaurants] = useState<string[]>(saved.favouriteRestaurants ?? ['jollof-house', 'bun-street'])
+  const [addresses, setAddresses] = useState(saved.addresses ?? START.addresses)
+  const [addressId, setAddressId] = useState(saved.addressId ?? 'a1')
+  const [vehicle, setVehicle] = useState<VehicleId>(saved.vehicle ?? 'bike')
+  const [tip, setTip] = useState(saved.tip ?? 0)
+  const [deliveryFee, setDeliveryFee] = useState(saved.deliveryFee ?? DELIVERY_FEE)
+  const [bookings, setBookings] = useState(saved.bookings ?? START.bookings)
+  const [draft, setDraft] = useState(saved.draft ?? FIRST_DRAFT)
   /** Which hair services the customer sees. Null until they say. */
-  const [hair, setHairView] = useState<HairView | null>(null)
+  const [hair, setHairView] = useState<HairView | null>(saved.hair ?? null)
   /** The email signed in with, so choices stay with the account. */
-  const [mail, setMail] = useState<string | null>(null)
+  const [mail, setMail] = useState<string | null>(saved.mail ?? null)
   /** The barbershop or salon this business account runs. */
-  const [salonId, setSalonId] = useState(FIRST_DRAFT.shopId)
-  const [favouriteShops, setFavouriteShops] = useState<string[]>(['sharp-line', 'bloom-hair'])
-  const [shoppingList, setShoppingList] = useState<string[]>([])
-  const [orders, setOrders] = useState(START.orders)
-  const [riders, setRiders] = useState(START.riders)
-  const [issues, setIssues] = useState(START.issues)
-  const [transactions, setTransactions] = useState(START.transactions)
-  const [notices, setNotices] = useState<Notice[]>([])
-  const [log, setLog] = useState<string[]>([])
-  const [closed, setClosed] = useState<string[]>([])
-  const [soldOut, setSoldOut] = useState<string[]>([])
-  const [photos, setPhotos] = useState<Record<string, string>>({})
-  const [stock, setStock] = useState(START.stock)
-  const [records, setRecords] = useState(START_RECORDS)
-  const [prices, setPrices] = useState<Record<string, number>>({})
-  const [liveBlur, setLiveBlur] = useState(true)
-  const [values, setValues] = useState<Record<string, Value>>({ online: true, promosOn: true })
-  const [accounts, setAccounts] = useState(DEMO_ACCOUNTS)
-  const [guard, setGuard] = useState(OPEN)
+  const [salonId, setSalonId] = useState(saved.salonId ?? FIRST_DRAFT.shopId)
+  const [favouriteShops, setFavouriteShops] = useState<string[]>(saved.favouriteShops ?? ['sharp-line', 'bloom-hair'])
+  const [shoppingList, setShoppingList] = useState<string[]>(saved.shoppingList ?? [])
+  const [orders, setOrders] = useState(saved.orders ?? START.orders)
+  const [riders, setRiders] = useState(saved.riders ?? START.riders)
+  const [issues, setIssues] = useState(saved.issues ?? START.issues)
+  const [transactions, setTransactions] = useState(saved.transactions ?? START.transactions)
+  const [notices, setNotices] = useState<Notice[]>(saved.notices ?? [])
+  const [log, setLog] = useState<string[]>(saved.log ?? [])
+  const [closed, setClosed] = useState<string[]>(saved.closed ?? [])
+  const [soldOut, setSoldOut] = useState<string[]>(saved.soldOut ?? [])
+  const [photos, setPhotos] = useState<Record<string, string>>(() => restorePhotos(saved.photos ?? {}))
+  const [stock, setStock] = useState(saved.stock ?? START.stock)
+  const [records, setRecords] = useState({ ...START_RECORDS, ...saved.records })
+  const [prices, setPrices] = useState<Record<string, number>>(saved.prices ?? {})
+  const [liveBlur, setLiveBlur] = useState(saved.liveBlur ?? true)
+  const [values, setValues] = useState<Record<string, Value>>(saved.values ?? { online: true, promosOn: true })
+  const [accounts, setAccounts] = useState({ ...DEMO_ACCOUNTS, ...saved.accounts })
+  const [guard, setGuard] = useState(saved.guard ?? OPEN)
   /** Set between the password and the security code. Never saved. */
   const [pending, setPending] = useState<string | null>(null)
-  const [unpaid, setUnpaid] = useState<UnpaidPayment | null>(null)
+  const [unpaid, setUnpaid] = useState<UnpaidPayment | null>(saved.unpaid ?? null)
   /** Paystack references already turned into orders, so one payment can never place two. */
-  const used = useRef(new Set<string>())
-  const counter = useRef(0)
+  const used = useRef(new Set<string>(saved.used))
+  const counter = useRef(saved.counter ?? 0)
+  const snapshot = { role, name, cart, promo, favourites, favouriteRestaurants, addresses, addressId, vehicle, tip, deliveryFee, bookings, draft, hair, mail, salonId, favouriteShops, shoppingList, orders, riders, issues, transactions, notices, log, closed, soldOut, photos, stock, records, prices, liveBlur, values, accounts, guard, unpaid }
+  const latest = useRef(snapshot)
+  // Saves shortly after a change, and at once when the app is left.
+  const save = useRef(() => {})
+  useEffect(() => {
+    latest.current = snapshot
+    save.current = () => {
+      save.current = () => {}
+      AsyncStorage.setItem(SAVE_KEY, pack({ ...latest.current, used: [...used.current], counter: counter.current }, new Date())).catch(() => {})
+    }
+    const later = setTimeout(() => save.current(), 500)
+    return () => clearTimeout(later)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role, name, cart, promo, favourites, favouriteRestaurants, addresses, addressId, vehicle, tip, deliveryFee, bookings, draft, hair, mail, salonId, favouriteShops, shoppingList, orders, riders, issues, transactions, notices, log, closed, soldOut, photos, stock, records, prices, liveBlur, values, accounts, guard, unpaid])
+  useEffect(() => {
+    const leaving = AppState.addEventListener('change', (s) => s !== 'active' && save.current())
+    return () => leaving.remove()
+  }, [])
 
   return useMemo(() => {
     const id = () => `N${++counter.current}`
@@ -446,7 +480,15 @@ export type App = ReturnType<typeof useAppState>
 const Context = createContext<App | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  return <Context value={useAppState()}>{children}</Context>
+  const [saved, setSaved] = useState<Saved | null>(null)
+  useEffect(() => {
+    AsyncStorage.getItem(SAVE_KEY).then((text) => setSaved((unpack(text, new Date()) as Saved | null) ?? {}), () => setSaved({}))
+  }, [])
+  return saved && <Loaded saved={saved}>{children}</Loaded>
+}
+
+function Loaded({ saved, children }: { saved: Saved; children: ReactNode }) {
+  return <Context value={useAppState(saved)}>{children}</Context>
 }
 
 export function useApp() {

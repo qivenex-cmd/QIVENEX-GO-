@@ -70,7 +70,7 @@ export function AuthScreen({ creating = false }: { creating?: boolean }) {
       <View style={styles.body}>
         <View style={{ gap: 6 }}>
           <T size="hero" weight="bold" accessibilityRole="header">{creating ? 'Create account' : 'Sign in'}</T>
-          <T tint={color.soft}>{creating ? 'Demo only. Nothing is sent, and please do not use a real password.' : 'Demo only. New accounts last until the app restarts.'}</T>
+          <T tint={color.soft}>{creating ? 'Demo only. Nothing is sent, and please do not use a real password.' : 'Demo only. New accounts are kept on this phone only.'}</T>
         </View>
         <Glass radius={26} style={styles.form}>
           {creating && <Field label="Name" icon="person-outline" value={form.name} onChangeText={set('name')} error={errors.name} autoComplete="off" maxLength={30} />}

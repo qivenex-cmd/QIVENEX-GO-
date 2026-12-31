@@ -39,7 +39,7 @@ export const ADMIN: Specs = {
   },
   privacy: {
     title: 'Data and privacy',
-    blocks: (app) => [{ t: 'facts', rows: [['Orders held', String(app.orders.length)], ['Issues held', String(app.issues.length)], ['Stored where', 'This phone, until the app closes']] }, { t: 'text', body: 'A live system needs a privacy notice, retention periods and access controls that meet Nigerian data protection law.' }],
+    blocks: (app) => [{ t: 'facts', rows: [['Orders held', String(app.orders.length)], ['Issues held', String(app.issues.length)], ['Stored where', 'This phone, until the demo is reset']] }, { t: 'text', body: 'A live system needs a privacy notice, retention periods and access controls that meet Nigerian data protection law.' }],
   },
   reset: {
     title: 'Reset demo',

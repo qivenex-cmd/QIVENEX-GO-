@@ -22,6 +22,19 @@ export function bookingDays(from: Date): string[] {
     if (i === 0) return 'Tomorrow'
     const d = new Date(from)
     d.setDate(d.getDate() + i + 1)
-    return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate()
+    return label(d)
   })
+}
+
+const NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const plus = (d: Date, days: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days)
+const label = (d: Date) => `${NAMES[d.getDay()]} ${d.getDate()}`
+
+/** Rewrites a day saved earlier as it should read now, so yesterday's "Tomorrow" says "Today". */
+export function dayFrom(day: string, savedOn: Date, now: Date): string {
+  const near = [0, ...Array.from({ length: 30 }, (_, i) => [i + 1, -i - 1]).flat()]
+  const offset = day === 'Today' ? 0 : day === 'Tomorrow' ? 1 : near.find((n) => label(plus(savedOn, n)) === day)
+  if (offset === undefined) return day
+  const real = plus(savedOn, offset)
+  return +real === +plus(now, 0) ? 'Today' : +real === +plus(now, 1) ? 'Tomorrow' : label(real)
 }

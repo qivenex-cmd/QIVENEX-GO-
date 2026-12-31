@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker'
 import { Image, type ImageProps } from 'expo-image'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
+import { keepPhoto } from '../../lib/photos'
 import { useApp } from '../../state/app'
 import { color } from '../../theme'
 import { GlassButton, PrimaryButton, Tap } from './controls'
@@ -33,7 +34,7 @@ export function PhotoDialog({ job, blur, onClose }: { job: PhotoJob; blur?: Blur
       const result = await (from === 'camera' ? ImagePicker.launchCameraAsync(options) : ImagePicker.launchImageLibraryAsync(options))
       const uri = result.assets?.[0]?.uri
       if (result.canceled || !uri) return
-      setPhoto(job.id, uri)
+      setPhoto(job.id, await keepPhoto(uri))
       onClose()
     } catch {
       setProblem('That photo could not be opened. Try another one.')
@@ -43,7 +44,7 @@ export function PhotoDialog({ job, blur, onClose }: { job: PhotoJob; blur?: Blur
   }
   return (
     <Dialog title={job.title} blur={blur} onClose={onClose}>
-      <T tint={color.soft} center>It stays on this phone and clears when the app closes.</T>
+      <T tint={color.soft} center>It stays on this phone and is never uploaded.</T>
       {problem && <T tint="#FF9A92" center accessibilityLiveRegion="polite">{problem}</T>}
       <PrimaryButton label="Choose from phone" icon="images" disabled={busy} onPress={() => void pick('gallery')} />
       <GlassButton label="Take a photo" onPress={() => void pick('camera')} />

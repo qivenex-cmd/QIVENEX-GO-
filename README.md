@@ -1,7 +1,7 @@
 # QIVENEX GO (Expo app)
 
 A clickable phone prototype by QIVENEX. All businesses, people, prices and figures are samples. It is not a Foody Takeout product, and Foody has not approved it.
-No order is sent, no real money is taken, and everything resets when the app closes. Paystack test payments are optional.
+No order is sent, no real money is taken, and everything is kept on the phone, so the app works without internet. Paystack test payments are optional, and are the only part that needs a connection.
 
 ## View it on a phone
 
@@ -63,7 +63,7 @@ Sign-in runs on the phone only. It shows the flow but does not protect real data
 | `src/data` | Sample menus, shops and accounts. `specs` holds forms, and `records` holds each business's own books |
 | `src/lib` | Rules with tests: prices, orders, bookings, sign-in, records |
 | `src/lib/scene` | The 3D road, city map, vehicles, people, sky and city music |
-| `src/state/app.tsx` | Everything the portals share, in memory |
+| `src/state/app.tsx` | Everything the portals share. It is saved on the phone after each change |
 | `src/theme.ts` | Colours and type |
 | `assets` | Photos, icons, 3D models and road surfaces. `map` holds still pictures of the 3D city, and `wall` holds small photos for the moving gallery |
 | `supabase` | The payment server: functions, the payments table and its tests |

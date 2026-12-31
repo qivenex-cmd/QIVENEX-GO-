@@ -475,7 +475,7 @@ export function createCityMap(canvas: HTMLCanvasElement, files: CityFiles, vehic
       slow = vehicle && gap > 70 ? slow + 1 : 0
       if (slow >= 5) {
         slow = 0
-        if (detail > 0.7 && gap < 500) { detail *= 0.75; resize() } else { calm = true; cancelAnimationFrame(frame) }
+        if (detail > 0.7) { detail *= 0.75; resize() } else { calm = true; cancelAnimationFrame(frame) }
       }
     }
     last = now

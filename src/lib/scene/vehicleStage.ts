@@ -191,7 +191,7 @@ export function createStage(canvas: HTMLCanvasElement, files: StageFiles) {
       slow = actors.length && gap > 60 ? slow + 1 : 0
       if (slow >= 4) {
         slow = 0
-        if (detail > 0.7 && gap < 400) {
+        if (detail > 0.7) {
           detail *= 0.75
           resize()
         } else {
